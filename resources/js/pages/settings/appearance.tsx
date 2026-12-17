@@ -14,7 +14,7 @@ export default function Appearance() {
                 <Heading
                     variant="small"
                     title="Appearance settings"
-                    description="Update the appearance settings for your account"
+                    description="A consistent appearance for your municipal workspace"
                 />
                 <AppearanceTabs />
             </div>

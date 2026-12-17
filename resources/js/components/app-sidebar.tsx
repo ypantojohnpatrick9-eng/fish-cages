@@ -1,10 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
-    Activity,
+    Bell,
     ClipboardCheck,
     FileBarChart,
     Fish,
     LayoutDashboard,
+    LifeBuoy,
     LockKeyhole,
     Map,
     Settings,
@@ -48,11 +49,6 @@ const managementNavItems: NavItem[] = [
         icon: Fish,
     },
     {
-        title: 'ML Detection',
-        href: '/ml-detection',
-        icon: Activity,
-    },
-    {
         title: 'Cage Monitoring',
         href: '/cage-monitoring',
         icon: ClipboardCheck,
@@ -64,11 +60,47 @@ const managementNavItems: NavItem[] = [
     },
 ];
 
+const ownerMainNavItems: NavItem[] = [
+    {
+        title: 'Dashboard',
+        href: dashboard(),
+        icon: LayoutDashboard,
+    },
+    {
+        title: 'Announcements & Notifications',
+        href: '/announcements-notifications',
+        icon: Bell,
+    },
+];
+
+const ownerRecordsNavItems: NavItem[] = [
+    {
+        title: 'My Fish Cages',
+        href: '/my-fish-cages',
+        icon: Fish,
+    },
+    {
+        title: 'My Applications',
+        href: '/my-applications',
+        icon: ClipboardCheck,
+    },
+    {
+        title: 'Inspection Updates',
+        href: '/inspection-updates',
+        icon: ClipboardCheck,
+    },
+];
+
 const securityNavItems: NavItem[] = [
     {
         title: 'User Management',
         href: '/user-management',
         icon: Users,
+    },
+    {
+        title: 'Fish Species',
+        href: '/fish-species',
+        icon: Fish,
     },
     {
         title: 'ABAC Policies',
@@ -79,6 +111,27 @@ const securityNavItems: NavItem[] = [
         title: 'Access Logs',
         href: '/access-logs',
         icon: LockKeyhole,
+    },
+];
+
+const ownerAdminAccountNavItems: NavItem[] = [
+    {
+        title: 'Owner Accounts',
+        href: '/owner-accounts',
+        icon: Users,
+    },
+];
+
+const ownerAccountNavItems: NavItem[] = [
+    {
+        title: 'My Profile',
+        href: '/settings/profile',
+        icon: UserRound,
+    },
+    {
+        title: 'Help / Contact',
+        href: '/help-contact',
+        icon: LifeBuoy,
     },
 ];
 
@@ -101,15 +154,15 @@ const systemNavItems: NavItem[] = [
         href: '/settings/profile',
         icon: UserCog,
     },
-    {
-        title: 'Logout',
-        href: '/logout',
-        icon: UserRound,
-        disabled: true,
-    },
 ];
 
 export function AppSidebar() {
+    const page = usePage();
+    const role = (page.props.auth as { user?: { role?: string } } | undefined)?.user?.role;
+    const isAdministrator = role === 'Administrator';
+    const isFishCageOwner = role === 'Fish Cage Owner';
+    const isMunicipalOfficer = role === 'Municipal Fisheries Officer';
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -125,11 +178,29 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} label="Main" />
-                <NavMain items={managementNavItems} label="Management" />
-                <NavMain items={securityNavItems} label="Security" />
-                <NavMain items={analyticsNavItems} label="Analytics" />
-                <NavMain items={systemNavItems} label="System" />
+                {isFishCageOwner ? (
+                    <>
+                        <NavMain items={ownerMainNavItems} label="Main" />
+                        <NavMain items={ownerRecordsNavItems} label="My Records" />
+                        <NavMain items={ownerAccountNavItems} label="Account" />
+                    </>
+                ) : (
+                    <>
+                        <NavMain items={mainNavItems} label="Main" />
+                        <NavMain items={managementNavItems} label="Management" />
+                        {isAdministrator && (
+                            <NavMain items={securityNavItems} label="Security" />
+                        )}
+                        {isMunicipalOfficer && (
+                            <NavMain
+                                items={ownerAdminAccountNavItems}
+                                label="Accounts"
+                            />
+                        )}
+                        <NavMain items={analyticsNavItems} label="Analytics" />
+                        <NavMain items={systemNavItems} label="System" />
+                    </>
+                )}
             </SidebarContent>
 
             <SidebarFooter>

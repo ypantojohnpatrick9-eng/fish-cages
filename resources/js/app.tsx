@@ -36,5 +36,5 @@ void createInertiaApp({
     },
 });
 
-// This will set light / dark mode on load...
+// Keep the workspace's light marine theme consistent on every page.
 initializeTheme();
